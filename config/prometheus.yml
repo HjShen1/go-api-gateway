@@ -1,0 +1,15 @@
+# Prometheus 配置文件。
+#
+# Prometheus 是"拉模型"——它主动去找 Gateway 要数据，而不是 Gateway 推给它。
+# 这里配置的就是：去哪里拉、多久拉一次。
+
+global:
+  scrape_interval: 5s      # 每 5 秒拉一次指标
+  evaluation_interval: 5s  # 每 5 秒重新计算告警规则
+
+scrape_configs:
+  - job_name: "apigateway"
+    static_configs:
+      # gateway 容器名是 "gateway"，metrics 端口是 9090
+      # Docker Compose 内部网络里，容器之间用服务名互相访问
+      - targets: ["gateway:9090"]

@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Go build/test artifacts
+bin/
+tmp/
+*.test
+coverage.out
+coverage.html
+
+# Docker local overrides
+docker-compose.override.yml
+
+# IDE
+.vscode/
+.idea/
+
+# Benchmark output
+*.prof
+*.trace
+results/

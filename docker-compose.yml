@@ -1,0 +1,98 @@
+services:
+
+  service-a:
+    build: .
+    command: ./mockservice -name A -port 9001 -etcd-addr etcd:2379 -advertise-addr http://service-a:9001
+    ports:
+      - "9001:9001"
+    depends_on:
+      etcd:
+        condition: service_healthy
+
+  service-b:
+    build: .
+    command: ./mockservice -name B -port 9002 -etcd-addr etcd:2379 -advertise-addr http://service-b:9002
+    ports:
+      - "9002:9002"
+    depends_on:
+      etcd:
+        condition: service_healthy
+
+  service-c:
+    build: .
+    command: ./mockservice -name C -port 9003 -etcd-addr etcd:2379 -advertise-addr http://service-c:9003
+    ports:
+      - "9003:9003"
+    depends_on:
+      etcd:
+        condition: service_healthy
+
+  gateway:
+    build: .
+    command: >
+      ./gateway
+      -addr :8080
+      -metrics-addr :9090
+      -strategy roundrobin
+      -etcd-addr etcd:2379
+      -redis-addr redis:6379
+      -rate-capacity 100
+      -rate-per-sec 50
+      -timeout 3s
+      -retry-attempts 3
+    ports:
+      - "8080:8080"
+      - "9090:9090"
+    depends_on:
+      etcd:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.9
+    command:
+      - etcd
+      - --advertise-client-urls=http://etcd:2379
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --data-dir=/etcd-data
+    environment:
+      - ETCDCTL_API=3
+    ports:
+      - "2379:2379"
+    healthcheck:
+      test: ["CMD", "etcdctl", "--endpoints=http://localhost:2379", "endpoint", "health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=1h"
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+    volumes:
+      - ./config/grafana/provisioning:/etc/grafana/provisioning
+      - ./config/grafana/dashboards:/var/lib/grafana/dashboards

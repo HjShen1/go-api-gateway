@@ -1,0 +1,57 @@
+{
+  "title": "API Gateway",
+  "uid": "apigateway",
+  "timezone": "browser",
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "QPS（每秒请求数）",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(gateway_requests_total[30s])) by (status)",
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "请求延迟 p99（秒）",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(gateway_request_duration_seconds_bucket[30s])) by (le, status))",
+          "legendFormat": "p99 {{status}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "熔断器触发次数",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(gateway_circuit_breaker_open_total[30s])) by (backend)",
+          "legendFormat": "{{backend}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "限流触发次数",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "rate(gateway_rate_limited_total[30s])",
+          "legendFormat": "rate limited"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 36
+}

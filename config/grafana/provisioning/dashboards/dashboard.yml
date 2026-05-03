@@ -1,0 +1,9 @@
+# 告诉 Grafana 去哪里加载预配置的 Dashboard 文件。
+
+apiVersion: 1
+
+providers:
+  - name: "apigateway"
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

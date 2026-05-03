@@ -1,0 +1,12 @@
+# 告诉 Grafana 去哪里找数据源（Prometheus）。
+# Grafana 启动时自动读取这个文件，不需要手动在 UI 里配置。
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    # prometheus 容器名是 "prometheus"，端口 9090
+    url: http://prometheus:9090
+    isDefault: true
